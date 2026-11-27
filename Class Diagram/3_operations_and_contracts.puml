@@ -85,7 +85,7 @@ package "6. Care & Dormitory" as PkgCare {
         - completionStatus : String
         - reviewNotes : Text
         + markCompleted() : void
-        + recordSupervisorReview(notes : Text) : void
+        + recordMonitorReview(notes : Text) : void
     }
 
     Dormitory "1" o-- "0..*" CareServiceRecord : monitored in
@@ -129,7 +129,7 @@ package "7. Inventory & Operations" as PkgOps {
         + reject() : void
     }
 
-    MaterialDistribution "1" *-- "1..*" MaterialDistributionItem : consists of
+    MaterialDistribution "1" -- "1.." MaterialDistributionItem : consists of
     MaterialDistributionItem "0..*" --> "1" InventoryItem : references
 }
 
@@ -170,8 +170,8 @@ package "8. Contracts & Reports" as PkgContracts {
         + finalizeReport() : void
     }
 
-    Contract "1" *-- "0..*" ContractPerformanceLog : evaluated via
-    Contract "1" *-- "0..*" ContractIssue : logs
+    Contract "1" -- "0.." ContractPerformanceLog : evaluated via
+    Contract "1" -- "0.." ContractIssue : logs
 }
 
 ' Vertical Portrait Stacking Hints
@@ -181,11 +181,12 @@ PkgOps -[hidden]-> PkgContracts
 ' Cross-Package Links (Part 3)
 Dormitory "1" o-- "0..*" Beneficiary : accommodates
 Dormitory "0..1" o-- "0..*" StaffAssignment : staffed via
-DigitalPatientFolder "1" *-- "0..*" CareServiceRecord : records
+DigitalPatientFolder "1" -- "0.." CareServiceRecord : records
 
 Staff "1" -- "0..*" CareServiceRecord : monitors {role = Service Monitor}
-Staff "1" --> "0..*" CareTask : assigns & reviews {role = Supervisor}
-Staff "1..*" --> "0..*" CareTask : executes {role = Assignee}
+Staff "1" --> "0..*" CareTask : assigns {role = Supervisor}
+Staff "1" --> "0..*" CareTask : reviews {role = Service Monitor}
+Staff "1.." --> "0.." CareTask : executes {role = Assignee}
 Staff "1" -- "0..*" MaterialDistribution : requests & logs {role = Warehouse / Monitor}
 Staff "1" --> "0..*" OperationalRequest : submits
 Staff "0..1" --> "0..*" OperationalRequest : approves {role = Supervisor / Manager}
