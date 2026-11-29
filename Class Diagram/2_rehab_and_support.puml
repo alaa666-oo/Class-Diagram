@@ -1,21 +1,23 @@
 @startuml
-scale 1.6
 title Part 2: Rehabilitation, Training, Psychological, Social & Nutrition Domain
 
 ' ==========================================
-' Portrait A4 Layout Configuration
+' Portrait A4 & Vertical Layout Configuration
 ' ==========================================
-left to right direction
+!pragma pageSize A4
+top to bottom direction
+
+skinparam pageMargin 10
 skinparam linetype polyline
-skinparam nodesep 30
-skinparam ranksep 65
-skinparam padding 7
+skinparam nodesep 24
+skinparam ranksep 42
+skinparam padding 5
 skinparam shadowing false
 skinparam roundcorner 6
 skinparam packageStyle rectangle
 
 skinparam title {
-    FontSize 17
+    FontSize 16
     FontStyle bold
     FontColor #123B4A
 }
@@ -32,44 +34,62 @@ skinparam class {
     ArrowColor #123B4A
     HeaderBackgroundColor #E6F4F4
     FontColor #1E293B
-    FontSize 12
+    FontSize 11
     FontStyle bold
     AttributeFontColor #334155
-    AttributeFontSize 11
-    MethodFontSize 11
+    AttributeFontSize 10
+    MethodFontSize 10
 }
 skinparam arrow {
-    FontSize 11
+    FontSize 10
     FontColor #0F172A
+    LabelBackgroundColor #FFFFFF
 }
 skinparam note {
     BackgroundColor #FFFBEB
     BorderColor #D97706
     FontColor #78350F
-    FontSize 11
+    FontSize 10
 }
 
-' Reference Classes from Core/Folder
-together {
-    class DigitalPatientFolder <<Reference>> #F1F5F9 {
-        - folderId : String
-    }
-    class Department <<Reference>> #F1F5F9 {
-        - deptId : String
-    }
-    class Staff <<Reference>> #F1F5F9 {
-        - staffId : String
-    }
-}
+' ==========================================
+' 4. Rehabilitation & Training (Top Package - Vertical 3-Tier Layout)
+' ==========================================
 
 package "4. Rehabilitation & Training" as PkgRehab {
-    class PhysiotherapyRecord {
-        - physioId : String
-        - treatmentPlan : Text
-        - dischargeSummary : Text
+
+    ' Tier 1 (Top): Equipment & Individual Goals
+    class PhysiotherapyEquipment {
+        - equipmentId : String
+        - name : String
+        - serialNumber : String
+        - conditionStatus : String
+        + updateCondition(status : String) : void
+        + markForMaintenance() : void
+    }
+
+    class IndividualGoal {
+        - goalId : String
+        - description : Text
+        - targetDate : Date
+        - achievementStatus : String
+        + updateAchievementStatus(status : String) : void
+    }
+
+    ' Tier 2 (Middle): Plans & Sessions
+    class PhysiotherapyPlan {
+        - planId : String
+        - versionNumber : Integer
+        - planDetails : Text
+        - createdDate : Date
+        - effectiveFrom : Date
+        - effectiveTo : Date
         - status : String
-        + updateTreatmentPlan(plan : Text) : void
-        + completeDischarge(summary : Text) : void
+        - updateReason : Text
+        + createPlan() : void
+        + updatePlan(details : Text) : void <<creates new version, preserves previous>>
+        + closePlan() : void
+        + viewPreviousVersions() : void
     }
 
     class PhysiotherapySession {
@@ -81,31 +101,6 @@ package "4. Rehabilitation & Training" as PkgRehab {
         + attachEquipment(eq : PhysiotherapyEquipment) : void
     }
 
-    class PhysiotherapyEquipment {
-        - equipmentId : String
-        - name : String
-        - serialNumber : String
-        - conditionStatus : String
-        + updateCondition(status : String) : void
-        + markForMaintenance() : void
-    }
-
-    class TrainingRecord {
-        - trainingId : String
-        - trainingPlanDetails : Text
-        - status : String
-        + updateTrainingPlan(details : Text) : void
-        + closeTrainingRecord() : void
-    }
-
-    class IndividualGoal {
-        - goalId : String
-        - description : String
-        - targetDate : Date
-        - achievementStatus : String
-        + updateAchievementStatus(status : String) : void
-    }
-
     class TrainingSession {
         - sessionId : String
         - sessionDate : DateTime
@@ -113,20 +108,97 @@ package "4. Rehabilitation & Training" as PkgRehab {
         + recordPerformance(notes : Text) : void
     }
 
-    PhysiotherapyRecord "1" *-- "0..*" PhysiotherapySession : tracks
-    PhysiotherapySession "0..*" -- "0..*" PhysiotherapyEquipment : uses
-    TrainingRecord "1" *-- "0..*" IndividualGoal : defines
-    TrainingRecord "1" *-- "0..*" TrainingSession : tracks
+    class TrainingPlan {
+        - planId : String
+        - versionNumber : Integer
+        - planDetails : Text
+        - createdDate : Date
+        - effectiveFrom : Date
+        - effectiveTo : Date
+        - status : String
+        - updateReason : Text
+        + createPlan() : void
+        + updatePlan(details : Text) : void <<creates new version, preserves previous>>
+        + closePlan() : void
+        + viewPreviousVersions() : void
+    }
+
+    ' Tier 3 (Bottom inside PkgRehab): Main Records closest to Center Hub
+    class PhysiotherapyRecord {
+        - physioId : String
+        - dischargeSummary : Text
+        - status : String
+        + completeDischarge(summary : Text) : void
+    }
+
+    class TrainingRecord {
+        - trainingId : String
+        - status : String
+        + closeTrainingRecord() : void
+    }
+
+    ' Vertical Stacking Hints inside PkgRehab (Portrait A4)
+    PhysiotherapyEquipment -[hidden]down- PhysiotherapySession
+    IndividualGoal -[hidden]down- TrainingPlan
+
+    PhysiotherapyPlan -[hidden]down- PhysiotherapyRecord
+    PhysiotherapySession -[hidden]down- PhysiotherapyRecord
+    TrainingSession -[hidden]down- TrainingRecord
+    TrainingPlan -[hidden]down- TrainingRecord
+
+    PhysiotherapyRecord -[hidden]right- TrainingRecord
+
+    ' Relationships inside PkgRehab
+    PhysiotherapyRecord "1" *-up- "0..*" PhysiotherapyPlan : plan versions
+    PhysiotherapyRecord "1" *-up- "0..*" PhysiotherapySession : tracks
+    PhysiotherapySession "0..*" -up- "0..*" PhysiotherapyEquipment : uses
+
+    TrainingRecord "1" *-up- "0..*" TrainingPlan : plan versions
+    TrainingRecord "1" *-up- "0..*" IndividualGoal : defines
+    TrainingRecord "1" *-up- "0..*" TrainingSession : tracks
 }
 
+' ==========================================
+' Central Reference Hub (Vertical Spine)
+' ==========================================
+
+together {
+    class Department <<Reference>> #F1F5F9 {
+        - deptId : String
+    }
+
+    class Staff <<Reference>> #F1F5F9 {
+        - staffId : String
+    }
+
+    class DigitalPatientFolder <<Reference>> #F1F5F9 {
+        - folderId : String
+    }
+}
+
+PhysiotherapyRecord -[hidden]down- Department
+TrainingRecord -[hidden]down- DigitalPatientFolder
+
+Department -[hidden]right- Staff
+Staff -[hidden]right- DigitalPatientFolder
+
+' ==========================================
+' 5. Psychological, Social & Nutrition (Bottom Package - Vertical 3-Tier Layout)
+' ==========================================
+
 package "5. Psychological, Social & Nutrition" as PkgSupport {
-    class PsychologicalRecord {
-        - psychId : String
-        - caseStudy : Text
-        - treatmentPlan : Text
-        - status : String
-        + updateCaseStudy(study : Text) : void
-        + updateTreatmentPlan(plan : Text) : void
+
+    ' Tier 1 (Top inside PkgSupport): Main Records & Food Storage
+    class FoodStorageLog {
+        - logId : String
+        - storageUnit : String
+        - storageType : String
+        - temperature : Float
+        - recordedAt : DateTime
+        - inspectionType : String
+        - complianceStatus : String
+        + recordTemperature() : void
+        + isTemperatureSafe(min : Float, max : Float) : Boolean
     }
 
     class SocialRecord {
@@ -138,13 +210,49 @@ package "5. Psychological, Social & Nutrition" as PkgSupport {
         + updateSocialCaseInfo(info : Text) : void
     }
 
+    class PsychologicalRecord {
+        - psychId : String
+        - caseStudy : Text
+        - status : String
+        + updateCaseStudy(study : Text) : void
+    }
+
     class NutritionRecord {
         - nutritionId : String
-        - dietPlan : Text
         - nutritionCardNo : String
         - status : String
-        + updateDietPlan(plan : Text) : void
         + issueNutritionCard(cardNo : String) : void
+    }
+
+    ' Tier 2 (Middle inside PkgSupport): Plans & WeightLog
+    class PsychologicalPlan {
+        - planId : String
+        - versionNumber : Integer
+        - planDetails : Text
+        - createdDate : Date
+        - effectiveFrom : Date
+        - effectiveTo : Date
+        - status : String
+        - updateReason : Text
+        + createPlan() : void
+        + updatePlan(details : Text) : void <<creates new version, preserves previous>>
+        + closePlan() : void
+        + viewPreviousVersions() : void
+    }
+
+    class NutritionPlan {
+        - planId : String
+        - versionNumber : Integer
+        - planDetails : Text
+        - createdDate : Date
+        - effectiveFrom : Date
+        - effectiveTo : Date
+        - status : String
+        - updateReason : Text
+        + createPlan() : void
+        + updatePlan(details : Text) : void <<creates new version, preserves previous>>
+        + closePlan() : void
+        + viewPreviousVersions() : void
     }
 
     class WeightLog {
@@ -155,6 +263,7 @@ package "5. Psychological, Social & Nutrition" as PkgSupport {
         + calculateBmi(heightM : Float) : Float
     }
 
+    ' Tier 3 (Bottom inside PkgSupport): Clinical Assessment & Constraint
     class ClinicalAssessment {
         - assessmentId : String
         - domain : String
@@ -164,40 +273,75 @@ package "5. Psychological, Social & Nutrition" as PkgSupport {
         + finalizeAssessment(result : String) : void
     }
 
-    class FoodStorageLog {
-        - logId : String
-        - storageUnit : String
-        - temperature : Float
-        - recordedAt : DateTime
-        + isTemperatureSafe(min : Float, max : Float) : Boolean
-    }
+    ' Vertical Stacking Hints inside PkgSupport (Portrait A4)
+    FoodStorageLog -[hidden]down- PsychologicalPlan
+    SocialRecord -[hidden]down- PsychologicalPlan
+    PsychologicalRecord -[hidden]down- PsychologicalPlan
+    NutritionRecord -[hidden]down- NutritionPlan
+    NutritionRecord -[hidden]down- WeightLog
 
-    NutritionRecord "1" *-- "0..*" WeightLog : monitors
-    PsychologicalRecord "0..1" *-- "0..*" ClinicalAssessment : evaluates via
-    NutritionRecord "0..1" *-- "0..*" ClinicalAssessment : evaluates via
+    PsychologicalPlan -[hidden]down- ClinicalAssessment
+    NutritionPlan -[hidden]down- ClinicalAssessment
+    WeightLog -[hidden]down- ClinicalAssessment
 
-    note bottom of ClinicalAssessment
-      **Constraint:** {xor, exactly one of the four associations}
-      Each ClinicalAssessment belongs to **exactly one** specialized record
-      (Psychological, Physiotherapy, Training, or Nutrition).
+    ' Relationships inside PkgSupport
+    PsychologicalRecord "1" *-down- "0..*" PsychologicalPlan : plan versions
+    NutritionRecord "1" *-down- "0..*" NutritionPlan : plan versions
+    NutritionRecord "1" *-down- "0..*" WeightLog : monitors
+
+    ' Clinical Assessment Relationships (0..1 multiplicity for {xor})
+    PsychologicalRecord "0..1" -down- "0..*" ClinicalAssessment : evaluates via
+    NutritionRecord "0..1" -down- "0..*" ClinicalAssessment : evaluates via
+
+    ' Plan Versioning Note
+    note left of PsychologicalPlan
+      **Plan Versioning Rule:**
+      Calling updatePlan() creates a
+      new version record (versionNumber + 1)
+      and preserves all previous versions
+      for viewing via viewPreviousVersions().
+    end note
+
+    ' Clinical Assessment {xor} Constraint
+    note right of ClinicalAssessment
+      **{xor}**
+      Each ClinicalAssessment belongs to **exactly one**
+      specialized record at a time:
+      • PhysiotherapyRecord
+      • TrainingRecord
+      • PsychologicalRecord
+      • NutritionRecord
     end note
 }
 
-' Vertical Portrait Stacking Hints
-PkgRehab -[hidden]-> PkgSupport
+' ==========================================
+' Vertical Hub-to-Package Alignment & Links
+' ==========================================
 
-' Cross-Package Links (Part 2)
-DigitalPatientFolder "1" *-- "0..1" PhysiotherapyRecord : contains
-DigitalPatientFolder "1" *-- "0..1" TrainingRecord : contains
-DigitalPatientFolder "1" *-- "0..1" PsychologicalRecord : contains
-DigitalPatientFolder "1" *-- "0..1" SocialRecord : contains
-DigitalPatientFolder "1" *-- "0..1" NutritionRecord : contains
+Department -[hidden]down- FoodStorageLog
+Staff -[hidden]down- SocialRecord
+DigitalPatientFolder -[hidden]down- PsychologicalRecord
+DigitalPatientFolder -[hidden]down- NutritionRecord
 
-PhysiotherapyRecord "0..1" *-- "0..*" ClinicalAssessment : evaluates via
-TrainingRecord "0..1" *-- "0..*" ClinicalAssessment : evaluates via
+' Connections UP to PkgRehab
+DigitalPatientFolder "1" *-up- "1" PhysiotherapyRecord : contains
+DigitalPatientFolder "1" *-up- "1" TrainingRecord : contains
 
-Department "1" o-- "0..*" PhysiotherapyEquipment : manages
-Department "1" -- "0..*" FoodStorageLog : belongs to
-Staff "1" -- "0..*" FoodStorageLog : records {role = Nutritionist}
+Staff "1" -up- "0..*" PhysiotherapySession : responsible for
+Staff "1" -up- "0..*" TrainingSession : responsible for
+
+Department "1" o-up- "0..*" PhysiotherapyEquipment : manages
+
+' Connections DOWN to PkgSupport
+DigitalPatientFolder "1" *-down- "1" SocialRecord : contains
+DigitalPatientFolder "1" *-down- "1" PsychologicalRecord : contains
+DigitalPatientFolder "1" *-down- "1" NutritionRecord : contains
+
+Staff "1" -down- "0..*" FoodStorageLog : records {role = Nutritionist}
+Department "1" -down- "0..*" FoodStorageLog : belongs to
+
+' Remaining ClinicalAssessment {xor} links from PkgRehab
+PhysiotherapyRecord "0..1" -down- "0..*" ClinicalAssessment : evaluates via
+TrainingRecord "0..1" -down- "0..*" ClinicalAssessment : evaluates via
 
 @enduml
