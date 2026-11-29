@@ -1,21 +1,23 @@
 @startuml
-scale 1.6
 title Part 3: Care Services, Dormitories, Inventory, Operations & Contracts Domain
 
 ' ==========================================
-' Portrait A4 Layout Configuration
+' Exact Portrait A4 Balanced Grid Configuration
 ' ==========================================
-left to right direction
+!pragma pageSize A4
+top to bottom direction
+
+skinparam pageMargin 10
 skinparam linetype polyline
-skinparam nodesep 30
-skinparam ranksep 65
-skinparam padding 7
+skinparam nodesep 28
+skinparam ranksep 35
+skinparam padding 5
 skinparam shadowing false
 skinparam roundcorner 6
 skinparam packageStyle rectangle
 
 skinparam title {
-    FontSize 17
+    FontSize 16
     FontStyle bold
     FontColor #123B4A
 }
@@ -32,33 +34,41 @@ skinparam class {
     ArrowColor #123B4A
     HeaderBackgroundColor #E6F4F4
     FontColor #1E293B
-    FontSize 12
+    FontSize 11
     FontStyle bold
     AttributeFontColor #334155
-    AttributeFontSize 11
-    MethodFontSize 11
+    AttributeFontSize 10
+    MethodFontSize 10
 }
 skinparam arrow {
-    FontSize 11
+    FontSize 10
     FontColor #0F172A
+    LabelBackgroundColor #FFFFFF
+}
+skinparam note {
+    BackgroundColor #FFFBEB
+    BorderColor #D97706
+    FontColor #78350F
+    FontSize 10
 }
 
-' Reference Classes from Core/Folder
+' ==========================================
+' Top Reference Classes (Aligned Directly Above Targets)
+' ==========================================
 together {
-    class Staff <<Reference>> #F1F5F9 {
-        - staffId : String
-    }
-    class StaffAssignment <<Reference>> #F1F5F9 {
-        - assignmentId : String
+    class DigitalPatientFolder <<Reference>> #F1F5F9 {
+        - folderId : String
     }
     class Beneficiary <<Reference>> #F1F5F9 {
         - beneficiaryId : String
     }
-    class DigitalPatientFolder <<Reference>> #F1F5F9 {
-        - folderId : String
-    }
 }
 
+DigitalPatientFolder -[hidden]right- Beneficiary
+
+' ==========================================
+' 6. Care & Dormitory (Top Half)
+' ==========================================
 package "6. Care & Dormitory" as PkgCare {
     class Dormitory {
         - dormitoryId : String
@@ -78,6 +88,15 @@ package "6. Care & Dormitory" as PkgCare {
         + updateServiceStatus(status : String) : void
     }
 
+    class DormitoryAssignment {
+        - assignmentId : String
+        - startDate : Date
+        - endDate : Date
+        - transferReason : Text
+        + recordTransfer(reason : Text) : void
+        + closeAssignment() : void
+    }
+
     class CareTask {
         - taskId : String
         - title : String
@@ -88,19 +107,69 @@ package "6. Care & Dormitory" as PkgCare {
         + recordMonitorReview(notes : Text) : void
     }
 
-    Dormitory "1" o-- "0..*" CareServiceRecord : monitored in
+    class DormitoryStaffSchedule {
+        - scheduleId : String
+        - startDate : Date
+        - endDate : Date
+        - shiftPeriod : String
+        - scheduleStatus : String
+        + assignStaff() : void
+        + updateSchedule() : void
+        + endSchedule() : void
+    }
+
+    ' Compact 2-Row Grid inside PkgCare (Unobstructed path to Staff)
+    Dormitory -[hidden]down- CareServiceRecord
+    Dormitory -[hidden]down- DormitoryAssignment
+    CareServiceRecord -[hidden]right- DormitoryAssignment
+
+    CareServiceRecord -[hidden]down- CareTask
+    DormitoryAssignment -[hidden]down- DormitoryStaffSchedule
+    CareTask -[hidden]right- DormitoryStaffSchedule
+
+    ' Relationships inside PkgCare
+    Dormitory "1" -down- "0..*" DormitoryAssignment : has assignments
+    Dormitory "1" -down- "0..*" DormitoryStaffSchedule : staffing schedule
+    CareServiceRecord "1" -down- "0..*" CareTask : includes services
 }
 
+' Direct Short Links to PkgCare (No Crossing)
+DigitalPatientFolder "1" -down- "0..*" CareServiceRecord : records
+Beneficiary "1" -down- "0..*" DormitoryAssignment : dormitory history
+
+' ==========================================
+' Central Staff Hub
+' ==========================================
+class Staff <<Reference>> #F1F5F9 {
+    - staffId : String
+}
+
+CareTask -[hidden]down- Staff
+DormitoryStaffSchedule -[hidden]down- Staff
+
+' Staff Links UP to PkgCare (Direct Path for assigned to dormitory)
+Staff "1" -up- "0..*" DormitoryStaffSchedule : assigned to dormitory
+Staff "1" -up- "0..*" CareServiceRecord : monitors {role = Service Monitor}
+Staff "1" -up-> "0..*" CareTask : assigns {role = Supervisor}
+Staff "0..1" -up-> "0..*" CareTask : reviews {role = Service Monitor}
+Staff "1..*" -up-> "0..*" CareTask : executes {role = Assignee}
+
+' ==========================================
+' 7. Inventory & Operations (Bottom-Left)
+' ==========================================
 package "7. Inventory & Operations" as PkgOps {
-    class InventoryItem {
-        - itemId : String
-        - itemName : String
-        - category : String
-        - quantityInStock : Integer
+    class OperationalRequest {
+        - requestId : String
+        - requestType : String
         - section : String
-        + deductStock(qty : Integer) : void
-        + restock(qty : Integer) : void
-        + calculateShortage(threshold : Integer) : Integer
+        - submissionDate : Date
+        - approvalStatus : String
+        - requestStatus : String
+        - approvalDate : DateTime
+        - lastUpdated : DateTime
+        + approve() : void
+        + reject() : void
+        + updateStatus(status : String) : void
     }
 
     class MaterialDistribution {
@@ -115,24 +184,85 @@ package "7. Inventory & Operations" as PkgOps {
     class MaterialDistributionItem {
         - distItemId : String
         - quantityRequested : Integer
-        - quantityConsumed : Integer
-        + recordConsumedQuantity(qty : Integer) : void
+        - /quantityIssued : Integer
+        - /quantityRemaining : Integer
+        + calculateIssuedQuantity() : Integer
+        + calculateRemainingQuantity() : Integer
     }
 
-    class OperationalRequest {
-        - requestId : String
-        - requestType : String
+    class MaterialDistributionFulfillment {
+        - fulfillmentId : String
+        - fulfillmentDate : DateTime
+        - quantityIssued : Integer
+        - notes : Text
+        + recordPartialIssue(qty : Integer) : void
+    }
+
+    class InventoryItem {
+        - itemId : String
+        - itemName : String
+        - category : String
         - section : String
-        - submissionDate : Date
-        - approvalStatus : String
-        + approve() : void
-        + reject() : void
+        + calculateShortage(threshold : Integer) : Integer
     }
 
-    MaterialDistribution "1" -- "1.." MaterialDistributionItem : consists of
-    MaterialDistributionItem "0..*" --> "1" InventoryItem : references
+    class WarehouseStock {
+        - stockId : String
+        - quantityInStock : Integer
+        - minimumQuantity : Integer
+        - lastUpdated : DateTime
+        + deductStock(qty : Integer) : void
+        + restock(qty : Integer) : void
+        + calculateAvailableStock() : Integer
+    }
+
+    class Warehouse {
+        - warehouseId : String
+        - warehouseName : String
+        - location : String
+        - status : String
+        + updateWarehouseStatus(status : String) : void
+    }
+
+    ' Compact 2-Column Layout inside PkgOps
+    OperationalRequest -[hidden]right- MaterialDistribution
+    OperationalRequest -[hidden]down- InventoryItem
+    MaterialDistribution -[hidden]down- MaterialDistributionItem
+
+    InventoryItem -[hidden]right- MaterialDistributionItem
+    InventoryItem -[hidden]down- WarehouseStock
+    MaterialDistributionItem -[hidden]down- MaterialDistributionFulfillment
+
+    WarehouseStock -[hidden]right- MaterialDistributionFulfillment
+    WarehouseStock -[hidden]down- Warehouse
+
+    ' Relationships inside PkgOps
+    MaterialDistribution "1" *-down- "1..*" MaterialDistributionItem : consists of
+    MaterialDistributionItem "0..*" --left--> "1" InventoryItem : references
+
+    MaterialDistributionItem "1" *-down- "0..*" MaterialDistributionFulfillment : partial issues
+    WarehouseStock "1" --right-- "0..*" MaterialDistributionFulfillment : issued from
+
+    InventoryItem "1" -down- "0..*" WarehouseStock : stocked as
+    Warehouse "1" -up- "0..*" WarehouseStock : stores
+
+    note bottom of OperationalRequest
+      The requester may also be the approver
+      when the requester has Service Supervisor
+      authorization.
+
+      Requests follow a unified workflow:
+
+      Submitted → Under Review → Approved
+      → In Progress → Completed
+
+      Rejected requests are closed without execution.
+    end note
 }
 
+' ==========================================
+' 8. Contracts & Reports (Bottom-Right, Side-by-Side with PkgOps)
+' ==========================================
 package "8. Contracts & Reports" as PkgContracts {
     class Contract {
         - contractId : String
@@ -142,6 +272,18 @@ package "8. Contracts & Reports" as PkgContracts {
         - endDate : Date
         + isActive(currentDate : Date) : Boolean
         + renewContract(newEndDate : Date) : void
+    }
+
+    class Report {
+        - reportId : String
+        - generatedDate : DateTime
+        - period : String
+        - contentSummary : Text
+        - approvalStatus : String
+        - approvalDate : DateTime
+        + compileSummary(data : Text) : void
+        + finalizeReport() : void
+        + approveReport() : void
     }
 
     class ContractPerformanceLog {
@@ -157,40 +299,51 @@ package "8. Contracts & Reports" as PkgContracts {
         - description : Text
         - reportedDate : Date
         - resolutionStatus : String
+        - resolutionDate : Date
+        - resolutionNotes : Text
         + markResolved() : void
     }
 
-    class Report {
-        - reportId : String
-        - reportCategory : String
-        - generatedDate : DateTime
-        - period : String
-        - contentSummary : Text
-        + compileSummary(data : Text) : void
-        + finalizeReport() : void
+    class ReportCategory {
+        - categoryId : String
+        - categoryName : String
+        - description : Text
+        - isActive : Boolean
+        + addCategory() : void
+        + updateCategory() : void
     }
 
-    Contract "1" -- "0.." ContractPerformanceLog : evaluated via
-    Contract "1" -- "0.." ContractIssue : logs
+    ' Compact 2-Column Layout inside PkgContracts
+    Contract -[hidden]right- Report
+    Contract -[hidden]down- ContractPerformanceLog
+    ContractPerformanceLog -[hidden]down- ContractIssue
+    Report -[hidden]down- ReportCategory
+
+    ' Relationships inside PkgContracts
+    Contract "1" -down- "0..*" ContractPerformanceLog : evaluated via
+    Contract "1" -down- "0..*" ContractIssue : logs
+    ReportCategory "1" -up- "0..*" Report : classifies
+
+    note bottom of ReportCategory
+      The report creator and approver
+      must be different staff members.
+      
+      Reports are archived after completion,
+      not deleted.
+    end note
 }
 
-' Vertical Portrait Stacking Hints
-PkgCare -[hidden]-> PkgOps
-PkgOps -[hidden]-> PkgContracts
+' Place PkgContracts to the RIGHT of PkgOps
+MaterialDistribution -[hidden]right- Contract
+MaterialDistributionItem -[hidden]right- ContractPerformanceLog
 
-' Cross-Package Links (Part 3)
-Dormitory "1" o-- "0..*" Beneficiary : accommodates
-Dormitory "0..1" o-- "0..*" StaffAssignment : staffed via
-DigitalPatientFolder "1" -- "0.." CareServiceRecord : records
+' Staff Links DOWN to PkgOps & PkgContracts
+Staff "1" -down- "0..*" MaterialDistribution : requests & logs {role = Warehouse / Monitor}
+Staff "1" -down-> "0..*" OperationalRequest : submits
+Staff "0..1" -down-> "0..*" OperationalRequest : approves {role = Supervisor / Manager}
 
-Staff "1" -- "0..*" CareServiceRecord : monitors {role = Service Monitor}
-Staff "1" --> "0..*" CareTask : assigns {role = Supervisor}
-Staff "1" --> "0..*" CareTask : reviews {role = Service Monitor}
-Staff "1.." --> "0.." CareTask : executes {role = Assignee}
-Staff "1" -- "0..*" MaterialDistribution : requests & logs {role = Warehouse / Monitor}
-Staff "1" --> "0..*" OperationalRequest : submits
-Staff "0..1" --> "0..*" OperationalRequest : approves {role = Supervisor / Manager}
-Staff "1" -- "0..*" Contract : supervises {role = Contract Supervisor}
-Staff "1" -- "0..*" Report : generates
+Staff "1..*" -down- "0..*" Contract : supervises {role = Contract Supervisor}
+Staff "1" -down- "0..*" Report : generates {role = Report Creator}
+Staff "0..1" -down- "0..*" Report : approves {role = Report Approver}
 
 @enduml
