@@ -57,62 +57,62 @@ skinparam note {
 ' ==========================================
 together {
     class DigitalPatientFolder <<Reference>> #F1F5F9 {
-        - folderId : String
+- folderId : String
     }
-    class Beneficiary <<Reference>> #F1F5F9 {
-        - beneficiaryId : String
+    class Patient <<Reference>> #F1F5F9 {
+- patientId : String
     }
 }
 
-DigitalPatientFolder -[hidden]right- Beneficiary
+DigitalPatientFolder -[hidden]right- Patient
 
 ' ==========================================
 ' 6. Care & Dormitory (Top Half)
 ' ==========================================
 package "6. Care & Dormitory" as PkgCare {
     class Dormitory {
-        - dormitoryId : String
-        - name : String
-        - section : String
-        - capacity : Integer
+- dormitoryId : String
+- name : String
+- section : String
+- capacity : Integer
         + hasAvailableCapacity() : Boolean
         + updateCapacity(cap : Integer) : void
     }
 
     class CareServiceRecord {
-        - serviceId : String
-        - serviceDate : Date
-        - monitoringNotes : Text
-        - serviceStatus : String
+- serviceId : String
+- serviceDate : Date
+- monitoringNotes : Text
+- serviceStatus : String
         + recordMonitoringNotes(notes : Text) : void
         + updateServiceStatus(status : String) : void
     }
 
     class DormitoryAssignment {
-        - assignmentId : String
-        - startDate : Date
-        - endDate : Date
-        - transferReason : Text
+- assignmentId : String
+- startDate : Date
+- endDate : Date
+- transferReason : Text
         + recordTransfer(reason : Text) : void
         + closeAssignment() : void
     }
 
     class CareTask {
-        - taskId : String
-        - title : String
-        - assignedDate : DateTime
-        - completionStatus : String
-        - reviewNotes : Text
+- taskId : String
+- title : String
+- assignedDate : DateTime
+- completionStatus : String
+- reviewNotes : Text
         + markCompleted() : void
         + recordMonitorReview(notes : Text) : void
     }
 
     class DormitoryStaffSchedule {
-        - scheduleId : String
-        - startDate : Date
-        - endDate : Date
-        - shiftPeriod : String
-        - scheduleStatus : String
+- scheduleId : String
+- startDate : Date
+- endDate : Date
+- shiftPeriod : String
+- scheduleStatus : String
         + assignStaff() : void
         + updateSchedule() : void
         + endSchedule() : void
@@ -135,13 +135,13 @@ package "6. Care & Dormitory" as PkgCare {
 
 ' Direct Short Links to PkgCare (No Crossing)
 DigitalPatientFolder "1" -down- "0..*" CareServiceRecord : records
-Beneficiary "1" -down- "0..*" DormitoryAssignment : dormitory history
+Patient "1" -down- "0..*" DormitoryAssignment : dormitory history
 
 ' ==========================================
 ' Central Staff Hub
 ' ==========================================
 class Staff <<Reference>> #F1F5F9 {
-    - staffId : String
+- staffId : String
 }
 
 CareTask -[hidden]down- Staff
@@ -159,68 +159,68 @@ Staff "1..*" -up-> "0..*" CareTask : executes {role = Assignee}
 ' ==========================================
 package "7. Inventory & Operations" as PkgOps {
     class OperationalRequest {
-        - requestId : String
-        - requestType : String
-        - section : String
-        - submissionDate : Date
-        - approvalStatus : String
-        - requestStatus : String
-        - approvalDate : DateTime
-        - lastUpdated : DateTime
+- requestId : String
+- requestType : String
+- section : String
+- submissionDate : Date
+- approvalStatus : String
+- requestStatus : String
+- approvalDate : DateTime
+- lastUpdated : DateTime
         + approve() : void
         + reject() : void
         + updateStatus(status : String) : void
     }
 
     class MaterialDistribution {
-        - distId : String
-        - distributionDate : Date
-        - purpose : String
-        - status : String
+- distId : String
+- distributionDate : Date
+- purpose : String
+- status : String
         + addDistributionItem(item : MaterialDistributionItem) : void
         + completeDistribution() : void
     }
 
     class MaterialDistributionItem {
-        - distItemId : String
-        - quantityRequested : Integer
-        - /quantityIssued : Integer
-        - /quantityRemaining : Integer
+- distItemId : String
+- quantityRequested : Integer
+- /quantityIssued : Integer
+- /quantityRemaining : Integer
         + calculateIssuedQuantity() : Integer
         + calculateRemainingQuantity() : Integer
     }
 
     class MaterialDistributionFulfillment {
-        - fulfillmentId : String
-        - fulfillmentDate : DateTime
-        - quantityIssued : Integer
-        - notes : Text
+- fulfillmentId : String
+- fulfillmentDate : DateTime
+- quantityIssued : Integer
+- notes : Text
         + recordPartialIssue(qty : Integer) : void
     }
 
     class InventoryItem {
-        - itemId : String
-        - itemName : String
-        - category : String
-        - section : String
+- itemId : String
+- itemName : String
+- category : String
+- section : String
         + calculateShortage(threshold : Integer) : Integer
     }
 
     class WarehouseStock {
-        - stockId : String
-        - quantityInStock : Integer
-        - minimumQuantity : Integer
-        - lastUpdated : DateTime
+- stockId : String
+- quantityInStock : Integer
+- minimumQuantity : Integer
+- lastUpdated : DateTime
         + deductStock(qty : Integer) : void
         + restock(qty : Integer) : void
         + calculateAvailableStock() : Integer
     }
 
     class Warehouse {
-        - warehouseId : String
-        - warehouseName : String
-        - location : String
-        - status : String
+- warehouseId : String
+- warehouseName : String
+- location : String
+- status : String
         + updateWarehouseStatus(status : String) : void
     }
 
@@ -265,50 +265,50 @@ package "7. Inventory & Operations" as PkgOps {
 ' ==========================================
 package "8. Contracts & Reports" as PkgContracts {
     class Contract {
-        - contractId : String
-        - contractType : String
-        - contractorName : String
-        - startDate : Date
-        - endDate : Date
+- contractId : String
+- contractType : String
+- contractorName : String
+- startDate : Date
+- endDate : Date
         + isActive(currentDate : Date) : Boolean
         + renewContract(newEndDate : Date) : void
     }
 
     class Report {
-        - reportId : String
-        - generatedDate : DateTime
-        - period : String
-        - contentSummary : Text
-        - approvalStatus : String
-        - approvalDate : DateTime
+- reportId : String
+- generatedDate : DateTime
+- period : String
+- contentSummary : Text
+- approvalStatus : String
+- approvalDate : DateTime
         + compileSummary(data : Text) : void
         + finalizeReport() : void
         + approveReport() : void
     }
 
     class ContractPerformanceLog {
-        - perfLogId : String
-        - evaluationDate : Date
-        - ratingScore : Float
-        - notes : Text
+- perfLogId : String
+- evaluationDate : Date
+- ratingScore : Float
+- notes : Text
         + updateScore(score : Float) : void
     }
 
     class ContractIssue {
-        - issueId : String
-        - description : Text
-        - reportedDate : Date
-        - resolutionStatus : String
-        - resolutionDate : Date
-        - resolutionNotes : Text
+- issueId : String
+- description : Text
+- reportedDate : Date
+- resolutionStatus : String
+- resolutionDate : Date
+- resolutionNotes : Text
         + markResolved() : void
     }
 
     class ReportCategory {
-        - categoryId : String
-        - categoryName : String
-        - description : Text
-        - isActive : Boolean
+- categoryId : String
+- categoryName : String
+- description : Text
+- isActive : Boolean
         + addCategory() : void
         + updateCategory() : void
     }
