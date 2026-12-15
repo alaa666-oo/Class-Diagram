@@ -2,54 +2,57 @@
 title Part 2: Rehabilitation, Training, Psychological, Social & Nutrition Domain
 
 ' ==========================================
-' Portrait A4 & Vertical Layout Configuration
+' Portrait A4 & High-Clarity Font (Original Layout Preserved)
 ' ==========================================
 !pragma pageSize A4
 top to bottom direction
 
-skinparam pageMargin 10
+skinparam dpi 300
+skinparam defaultFontName "Arial"
+skinparam pageMargin 5
 skinparam linetype polyline
-skinparam nodesep 24
-skinparam ranksep 42
-skinparam padding 5
+skinparam nodesep 14
+skinparam ranksep 28
+skinparam padding 2
 skinparam shadowing false
 skinparam roundcorner 6
 skinparam packageStyle rectangle
 
 skinparam title {
-    FontSize 16
+    FontSize 18
     FontStyle bold
-    FontColor #123B4A
+    FontColor #000000
 }
 skinparam package {
     BackgroundColor #F8FAFC
     BorderColor #2A9D9F
-    FontColor #123B4A
+    FontColor #0F172A
     FontStyle bold
-    FontSize 13
+    FontSize 15
 }
 skinparam class {
     BackgroundColor #FFFFFF
     BorderColor #123B4A
     ArrowColor #123B4A
     HeaderBackgroundColor #E6F4F4
-    FontColor #1E293B
-    FontSize 11
+    FontColor #000000
+    FontSize 14
     FontStyle bold
-    AttributeFontColor #334155
-    AttributeFontSize 10
-    MethodFontSize 10
+    AttributeFontColor #000000
+    AttributeFontSize 13
+    MethodFontColor #000000
+    MethodFontSize 13
 }
 skinparam arrow {
-    FontSize 10
-    FontColor #0F172A
+    FontSize 11
+    FontColor #000000
     LabelBackgroundColor #FFFFFF
 }
 skinparam note {
     BackgroundColor #FFFBEB
     BorderColor #D97706
-    FontColor #78350F
-    FontSize 10
+    FontColor #000000
+    FontSize 11
 }
 
 ' ==========================================
@@ -60,80 +63,80 @@ package "4. Rehabilitation & Training" as PkgRehab {
 
     ' Tier 1 (Top): Equipment & Individual Goals
     class PhysiotherapyEquipment {
-        - equipmentId : String
-        - name : String
-        - serialNumber : String
-        - conditionStatus : String
+- equipmentId : String
+- name : String
+- serialNumber : String
+- conditionStatus : String
         + updateCondition(status : String) : void
         + markForMaintenance() : void
     }
 
     class IndividualGoal {
-        - goalId : String
-        - description : Text
-        - targetDate : Date
-        - achievementStatus : String
-        + updateAchievementStatus(status : String) : void
+- goalId : String
+- description : Text
+- targetDate : Date
+- achievementStatus : String
+        + updateAchievementStatus(\n  status : String) : void
     }
 
     ' Tier 2 (Middle): Plans & Sessions
     class PhysiotherapyPlan {
-        - planId : String
-        - versionNumber : Integer
-        - planDetails : Text
-        - createdDate : Date
-        - effectiveFrom : Date
-        - effectiveTo : Date
-        - status : String
-        - updateReason : Text
+- planId : String
+- versionNumber : Integer
+- planDetails : Text
+- createdDate : Date
+- effectiveFrom : Date
+- effectiveTo : Date
+- status : String
+- updateReason : Text
         + createPlan() : void
-        + updatePlan(details : Text) : void <<creates new version, preserves previous>>
+        + updatePlan(details : Text) : void\n  <<creates new version, preserves previous>>
         + closePlan() : void
         + viewPreviousVersions() : void
     }
 
     class PhysiotherapySession {
-        - sessionId : String
-        - sessionDate : DateTime
-        - notes : Text
-        - progressStatus : String
+- sessionId : String
+- sessionDate : DateTime
+- notes : Text
+- progressStatus : String
         + recordSessionNotes(notes : Text) : void
-        + attachEquipment(eq : PhysiotherapyEquipment) : void
+        + attachEquipment(\n  eq : PhysiotherapyEquipment) : void
     }
 
     class TrainingSession {
-        - sessionId : String
-        - sessionDate : DateTime
-        - performanceNotes : Text
+- sessionId : String
+- sessionDate : DateTime
+- performanceNotes : Text
         + recordPerformance(notes : Text) : void
     }
 
     class TrainingPlan {
-        - planId : String
-        - versionNumber : Integer
-        - planDetails : Text
-        - createdDate : Date
-        - effectiveFrom : Date
-        - effectiveTo : Date
-        - status : String
-        - updateReason : Text
+- planId : String
+- versionNumber : Integer
+- planDetails : Text
+- createdDate : Date
+- effectiveFrom : Date
+- effectiveTo : Date
+- status : String
+- updateReason : Text
         + createPlan() : void
-        + updatePlan(details : Text) : void <<creates new version, preserves previous>>
+        + updatePlan(details : Text) : void\n  <<creates new version, preserves previous>>
         + closePlan() : void
         + viewPreviousVersions() : void
     }
 
     ' Tier 3 (Bottom inside PkgRehab): Main Records closest to Center Hub
     class PhysiotherapyRecord {
-        - physioId : String
-        - dischargeSummary : Text
-        - status : String
+- physioId : String
+- dischargeSummary : Text
+- status : String
         + completeDischarge(summary : Text) : void
     }
 
     class TrainingRecord {
-        - trainingId : String
-        - status : String
+- trainingId : String
+- status : String
         + closeTrainingRecord() : void
     }
 
@@ -164,15 +167,15 @@ package "4. Rehabilitation & Training" as PkgRehab {
 
 together {
     class Department <<Reference>> #F1F5F9 {
-        - deptId : String
+- deptId : String
     }
 
     class Staff <<Reference>> #F1F5F9 {
-        - staffId : String
+- staffId : String
     }
 
     class DigitalPatientFolder <<Reference>> #F1F5F9 {
-        - folderId : String
+- folderId : String
     }
 }
 
@@ -190,86 +193,86 @@ package "5. Psychological, Social & Nutrition" as PkgSupport {
 
     ' Tier 1 (Top inside PkgSupport): Main Records & Food Storage
     class FoodStorageLog {
-        - logId : String
-        - storageUnit : String
-        - storageType : String
-        - temperature : Float
-        - recordedAt : DateTime
-        - inspectionType : String
-        - complianceStatus : String
+- logId : String
+- storageUnit : String
+- storageType : String
+- temperature : Float
+- recordedAt : DateTime
+- inspectionType : String
+- complianceStatus : String
         + recordTemperature() : void
-        + isTemperatureSafe(min : Float, max : Float) : Boolean
+        + isTemperatureSafe(\n  min : Float, max : Float) : Boolean
     }
 
     class SocialRecord {
-        - socialId : String
-        - socialCaseInfo : Text
-        - followUpNotes : Text
-        - caseNotes : Text
+- socialId : String
+- socialCaseInfo : Text
+- followUpNotes : Text
+- caseNotes : Text
         + appendFollowUpNote(note : Text) : void
-        + updateSocialCaseInfo(info : Text) : void
+        + updateSocialCaseInfo(\n  info : Text) : void
     }
 
     class PsychologicalRecord {
-        - psychId : String
-        - caseStudy : Text
-        - status : String
+- psychId : String
+- caseStudy : Text
+- status : String
         + updateCaseStudy(study : Text) : void
     }
 
     class NutritionRecord {
-        - nutritionId : String
-        - nutritionCardNo : String
-        - status : String
+- nutritionId : String
+- nutritionCardNo : String
+- status : String
         + issueNutritionCard(cardNo : String) : void
     }
 
     ' Tier 2 (Middle inside PkgSupport): Plans & WeightLog
     class PsychologicalPlan {
-        - planId : String
-        - versionNumber : Integer
-        - planDetails : Text
-        - createdDate : Date
-        - effectiveFrom : Date
-        - effectiveTo : Date
-        - status : String
-        - updateReason : Text
+- planId : String
+- versionNumber : Integer
+- planDetails : Text
+- createdDate : Date
+- effectiveFrom : Date
+- effectiveTo : Date
+- status : String
+- updateReason : Text
         + createPlan() : void
-        + updatePlan(details : Text) : void <<creates new version, preserves previous>>
+        + updatePlan(details : Text) : void\n  <<creates new version, preserves previous>>
         + closePlan() : void
         + viewPreviousVersions() : void
     }
 
     class NutritionPlan {
-        - planId : String
-        - versionNumber : Integer
-        - planDetails : Text
-        - createdDate : Date
-        - effectiveFrom : Date
-        - effectiveTo : Date
-        - status : String
-        - updateReason : Text
+- planId : String
+- versionNumber : Integer
+- planDetails : Text
+- createdDate : Date
+- effectiveFrom : Date
+- effectiveTo : Date
+- status : String
+- updateReason : Text
         + createPlan() : void
-        + updatePlan(details : Text) : void <<creates new version, preserves previous>>
+        + updatePlan(details : Text) : void\n  <<creates new version, preserves previous>>
         + closePlan() : void
         + viewPreviousVersions() : void
     }
 
     class WeightLog {
-        - weightLogId : String
-        - weightKg : Float
-        - bmi : Float
-        - recordedDate : Date
+- weightLogId : String
+- weightKg : Float
+- bmi : Float
+- recordedDate : Date
         + calculateBmi(heightM : Float) : Float
     }
 
     ' Tier 3 (Bottom inside PkgSupport): Clinical Assessment & Constraint
     class ClinicalAssessment {
-        - assessmentId : String
-        - domain : String
-        - assessmentDate : Date
-        - scoreOrResult : String
-        - notes : Text
+- assessmentId : String
+- domain : String
+- assessmentDate : Date
+- scoreOrResult : String
+- notes : Text
         + finalizeAssessment(result : String) : void
     }
 
@@ -307,10 +310,10 @@ package "5. Psychological, Social & Nutrition" as PkgSupport {
       **{xor}**
       Each ClinicalAssessment belongs to **exactly one**
       specialized record at a time:
-      • PhysiotherapyRecord
-      • TrainingRecord
-      • PsychologicalRecord
-      • NutritionRecord
+- PhysiotherapyRecord
+- TrainingRecord
+- PsychologicalRecord
+- NutritionRecord
     end note
 }
 
