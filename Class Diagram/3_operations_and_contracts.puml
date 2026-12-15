@@ -2,54 +2,57 @@
 title Part 3: Care Services, Dormitories, Inventory, Operations & Contracts Domain
 
 ' ==========================================
-' Exact Portrait A4 Balanced Grid Configuration
+' Portrait A4 & High-Clarity Font (Original Layout Preserved)
 ' ==========================================
 !pragma pageSize A4
 top to bottom direction
 
-skinparam pageMargin 10
+skinparam dpi 300
+skinparam defaultFontName "Arial"
+skinparam pageMargin 5
 skinparam linetype polyline
-skinparam nodesep 28
-skinparam ranksep 35
-skinparam padding 5
+skinparam nodesep 14
+skinparam ranksep 26
+skinparam padding 2
 skinparam shadowing false
 skinparam roundcorner 6
 skinparam packageStyle rectangle
 
 skinparam title {
-    FontSize 16
+    FontSize 18
     FontStyle bold
-    FontColor #123B4A
+    FontColor #000000
 }
 skinparam package {
     BackgroundColor #F8FAFC
     BorderColor #2A9D9F
-    FontColor #123B4A
+    FontColor #0F172A
     FontStyle bold
-    FontSize 13
+    FontSize 15
 }
 skinparam class {
     BackgroundColor #FFFFFF
     BorderColor #123B4A
     ArrowColor #123B4A
     HeaderBackgroundColor #E6F4F4
-    FontColor #1E293B
-    FontSize 11
+    FontColor #000000
+    FontSize 14
     FontStyle bold
-    AttributeFontColor #334155
-    AttributeFontSize 10
-    MethodFontSize 10
+    AttributeFontColor #000000
+    AttributeFontSize 13
+    MethodFontColor #000000
+    MethodFontSize 13
 }
 skinparam arrow {
-    FontSize 10
-    FontColor #0F172A
+    FontSize 11
+    FontColor #000000
     LabelBackgroundColor #FFFFFF
 }
 skinparam note {
     BackgroundColor #FFFBEB
     BorderColor #D97706
-    FontColor #78350F
-    FontSize 10
+    FontColor #000000
+    FontSize 11
 }
 
 ' ==========================================
@@ -76,7 +79,7 @@ package "6. Care & Dormitory" as PkgCare {
 - section : String
 - capacity : Integer
         + hasAvailableCapacity() : Boolean
-        + updateCapacity(cap : Integer) : void
+        + updateCapacity(\n  cap : Integer) : void
     }
 
     class CareServiceRecord {
@@ -84,8 +87,8 @@ package "6. Care & Dormitory" as PkgCare {
 - serviceDate : Date
 - monitoringNotes : Text
 - serviceStatus : String
-        + recordMonitoringNotes(notes : Text) : void
-        + updateServiceStatus(status : String) : void
+        + recordMonitoringNotes(\n  notes : Text) : void
+        + updateServiceStatus(\n  status : String) : void
     }
 
     class DormitoryAssignment {
@@ -93,7 +96,7 @@ package "6. Care & Dormitory" as PkgCare {
 - startDate : Date
 - endDate : Date
 - transferReason : Text
-        + recordTransfer(reason : Text) : void
+        + recordTransfer(\n  reason : Text) : void
         + closeAssignment() : void
     }
 
@@ -104,7 +107,7 @@ package "6. Care & Dormitory" as PkgCare {
 - completionStatus : String
 - reviewNotes : Text
         + markCompleted() : void
-        + recordMonitorReview(notes : Text) : void
+        + recordMonitorReview(\n  notes : Text) : void
     }
 
     class DormitoryStaffSchedule {
@@ -169,7 +172,7 @@ package "7. Inventory & Operations" as PkgOps {
 - lastUpdated : DateTime
         + approve() : void
         + reject() : void
-        + updateStatus(status : String) : void
+        + updateStatus(\n  status : String) : void
     }
 
     class MaterialDistribution {
@@ -177,7 +180,7 @@ package "7. Inventory & Operations" as PkgOps {
 - distributionDate : Date
 - purpose : String
 - status : String
-        + addDistributionItem(item : MaterialDistributionItem) : void
+        + addDistributionItem(\n  item : MaterialDistributionItem) : void
         + completeDistribution() : void
     }
 
@@ -195,7 +198,7 @@ package "7. Inventory & Operations" as PkgOps {
 - fulfillmentDate : DateTime
 - quantityIssued : Integer
 - notes : Text
-        + recordPartialIssue(qty : Integer) : void
+        + recordPartialIssue(\n  qty : Integer) : void
     }
 
     class InventoryItem {
@@ -203,7 +206,7 @@ package "7. Inventory & Operations" as PkgOps {
 - itemName : String
 - category : String
 - section : String
-        + calculateShortage(threshold : Integer) : Integer
+        + calculateShortage(\n  threshold : Integer) : Integer
     }
 
     class WarehouseStock {
@@ -221,7 +224,7 @@ package "7. Inventory & Operations" as PkgOps {
 - warehouseName : String
 - location : String
 - status : String
-        + updateWarehouseStatus(status : String) : void
+        + updateWarehouseStatus(\n  status : String) : void
     }
 
     ' Compact 2-Column Layout inside PkgOps
@@ -270,8 +273,8 @@ package "8. Contracts & Reports" as PkgContracts {
 - contractorName : String
 - startDate : Date
 - endDate : Date
-        + isActive(currentDate : Date) : Boolean
-        + renewContract(newEndDate : Date) : void
+        + isActive(\n  currentDate : Date) : Boolean
+        + renewContract(\n  newEndDate : Date) : void
     }
 
     class Report {
@@ -281,7 +284,7 @@ package "8. Contracts & Reports" as PkgContracts {
 - contentSummary : Text
 - approvalStatus : String
 - approvalDate : DateTime
-        + compileSummary(data : Text) : void
+        + compileSummary(\n  data : Text) : void
         + finalizeReport() : void
         + approveReport() : void
     }
@@ -291,7 +294,7 @@ package "8. Contracts & Reports" as PkgContracts {
 - evaluationDate : Date
 - ratingScore : Float
 - notes : Text
-        + updateScore(score : Float) : void
+        + updateScore(\n  score : Float) : void
     }
 
     class ContractIssue {
